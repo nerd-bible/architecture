@@ -1,34 +1,69 @@
 # philosophy
 
-Users should be fully in control of rich text documents:
-- from a website
-	- in >99% of active browsers
+Users should be able to edit annotated rich text documents:
+
+- in >99% of active browsers
+- with accurate search
 - offline
-- easily referenceable
-- quickly searchable
-- shareable
+- that are easily shareable
+- that are freely licensed
 
-## implementation
+## from a website
 
-> - from a website
-> 	- in >99% of active browsers
+Leave the 99 for the last 1% of browsers. After 2017 (big features without
+polyfill) is a good target.
 
-Use a reactive web framework and target the earliest possible date.
+## offline
 
-> - offline
+Use service workers where supported (2018).
 
-Use a service worker that caches assets.
+## easily referenceable, quickly searchable
 
-> - easily referenceable
+Search should be:
 
-Support indexing documents by headers/verses.
+1. correct
+2. flexible
+3. fast
 
-> - quickly searchable
+### lexical
 
-Support various indexing schemes. Support partial loading for snippets.
+Q: jordan river - A: jordan NEAR 1 river, jordan, river Q: jordan riv* - A:
+jordan NEAR 1 riv*, jordan, riv* Q: jordan -river - A: jordan NOT ENCLOSES river
+Q: speaking - A: speaking, speak, spoke, spoken, (archaic) spake, speakest,
+speaketh, spokest Q: quickly went -A: quickly NEAR 1 went, quick NEAR 2 went
 
-> - shareable
+### typos
 
-Store user content in Git and make it as transparent as possible.
+Q: speking, speakign
 
-To share the app and content, code is BSD0 and content is CC0 or CC-BY.
+A: speaking
+
+### phonetic
+
+Q: youfraytees
+
+A: Euphrates
+
+### semantic
+
+Q: kids go
+
+A: Let the little **children** **come** to me
+
+Q: blew up
+
+A: exploded, destroy, maim, kill, inflate, exeaggerate, enlarge, become popular,
+lose temper, get angry, got fat
+
+### language
+
+- https://planetscale.com/blog/anatomy-of-a-postgres-search-engine#postings-lists
+
+## shareable
+
+Should hide implementation details and "just work" via local network, bluetooth,
+or trusted brokers.
+
+## freely licensed
+
+BSD0 or CC-* with MIT and Apache deps.

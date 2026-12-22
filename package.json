@@ -20,7 +20,7 @@
 		"wordgard": "^0.5.2"
 	},
 	"devDependencies": {
-		"@nerd-bible/config": "^0.2.5"
+		"@nerd-bible/config": "^0.3.2"
 	},
 	"prettier": "@nerd-bible/config/prettier"
 }
