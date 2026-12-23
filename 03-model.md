@@ -2,19 +2,18 @@
 
 Documents are inseperable content:
 
-- Rich text adhering to scripture or note schema (`.nb`)
-  - Use [Wordgard](https://wordgard.net/docs/guide/#h-documents) model since
-    that's the editor we're currently using.
+- Rich text adhering to a schema (`.nb`)
+  - Metadata + [Wordgard](https://wordgard.net/docs/guide/#h-documents) model
   - Can have reference elements that point to the same or other documents.
 - Interpretation of rich text document (`.interp.nb`)
-  - Flexible span tagging scheme
+  - Flexible span tagging scheme refers to document by position
 - Map of spans in one document to another (`.map.nb`)
 
 ## rich text
 
 The Wordgard model is what **must** be used in the editor and supports
-positional references. As such it's logical to also use it for indexing and
-storage. This is what it looks like:
+positional references. As such it's logical to use for indexing and storage as
+well. This is what it looks like:
 
 ```ts
 type Doc = Plot[];
@@ -35,8 +34,12 @@ references, annotations, indexing and searching.
 
 ### segmentation
 
-because they're needed for reference identity. Interpretations are seperable
-content and so are source maps and translations.
+Documents are "inseperable content." That means content that users can highlight
+in and usually want to see together. It makes little sense to highlight between
+books, but some sense to highlight between chapters, so books are documents.
+
+Interpretations, source maps, and translations are seperable content and also
+documents.
 
 ### references
 
@@ -44,41 +47,10 @@ Two kinds: document ID and position.
 
 #### document id
 
-Documents live on the user's filesystem and are addressed by their file path and
-an optional commit hash. Book references are resolved to paths based on a corpus
-index and language.
+Documents ids are uuidv4s that live in their metadata.
 
-As such, documents should generally NOT move paths.
-
-A user file tree might look like this:
-
-```
-├── corpus.nbindex
-└── corpus (git repo, public or private)
-    ├── .gitmodules
-    ├── bsb (submodule)
-    │   ├── eng
-    │   │   ├── gen.map.nb
-    │   │   └── gen.nb (scripture)
-    │   └── hbo
-    │       ├── gen.interp.nb
-    │       └── gen.nb (scripture)
-    ├── public (submodule, optional if repo is private)
-    │   ├── note-group.nb
-    │   └── sermon-note.nb
-    ├── friend1-corpus (submodule)
-    │   ├── .gitmodules
-    │   ├── bsb (hoisted from ../bsb)
-    │   ├── note-group.nb
-    │   └── sermon-note.nb
-    ├── friend2-corpus (submodule)
-    │   ├── .gitmodules
-    │   ├── bsb (hoisted from ../bsb)
-    │   └── public (submodule, optional to split public/private content)
-    │       ├── note-group.nb
-    │       └── sermon-note.nb
-    ├── note-group.nb
-    └── sermon-note.nb
+```ts
+type DocId = string;
 ```
 
 #### document positions
@@ -93,16 +65,32 @@ type CV = C & { verse: string };
 type Ref = C | CV | { from: number, to: number };
 ```
 
-To facilitate fast [search](./03-search.md) a `.nbindex` file is used. This also
-stores which files reference each other and for every stale referenced file a
-`ChangeSet` for mapping annotations' positions. The user can optionally choose
-to update stale references to save some compute at the cost of storage.
+## interpretation, notes, map
 
-## interpretation
-
-Interpretations are tabular documents:
-```tsv
-uuid|span|dim1|dim2|dim3
+```ts
+type Span = {
+	fromPos: number;
+	fromLen: number;
+	toPos: number;
+	toLen: number;
+	extra: any;
+};
+type Base = {
+	id: DocId; // each note ele in a document generates one of these
+	fromDoc: DocId;
+	toDoc: DocId;
+	spans: Span[];
+};
+type Interpretation = Base & {
+	type: "interpretation";
+};
+type Note = Base & {
+	type: "note";
+	extra: {
+		cssClasses: string[];
+	};
+};
+type SourceMap = Base & {
+	type: "sourcemap",
+};
 ```
-
-As such they can be ingested into the index.
