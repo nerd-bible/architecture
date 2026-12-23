@@ -123,17 +123,19 @@ change.
 
 ### 1. Documents and references
 
-Documents are identified by file path. Paths may be relative. References are to
-a path, optional commit hash, and optional position or span.
+Documents are identified by uuidv4 to decouple from file path. Local aliases,
+including file paths, may be used.
+
+This allows users to move document files around AND means we don't have to
+detect it via a similarity score when syncing to the index.
 
 If not included, the commit hash is assumed to be the same as the last blame of
 the referer's file.
 
 ### 2. Store mapping between Wordgard pos and document byte offset
 
-The database stores document byte offsets to enable fast partial reads. If the
-UI has already loaded an entire document it should store a map of byte offsets
-to Wordgard positions in case the user reads an annotation document.
+The database stores a mapping of Wordgard positions to byte offsets using a
+method similar to [string-offsets](9). This is required for partial loads.
 
 ### 3. Store inverted index of interesting document tokens
 
@@ -169,6 +171,9 @@ browser.
 The right thing to do is to start from scratch and build a C API that can target
 WASM. It should have functionality similar to spaCy and support ML models.
 
+As for the inverted index, copy what [Planetscale](10) did to make search work
+for span queries.
+
 ## client-side storage
 
 There client also needs to globally store navigation, settings, and UI
@@ -191,3 +196,5 @@ confusing. I ultimately settled on nanostores,
 [6]: https://github.com/martianmartina/TreeTokenizer/tree/main
 [7]: https://www.vennify.ai/fine-tune-grammar-correction/
 [8]: https://aclanthology.org/2026.codi-1.27.pdf
+[9]: https://github.com/github/rust-gems/tree/main/crates/string-offsets
+[10]: https://planetscale.com/blog/anatomy-of-a-postgres-search-engine
